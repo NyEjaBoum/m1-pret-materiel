@@ -1,3 +1,22 @@
+<?php
+require __DIR__ . '/inc/db.php';
+$pdo = connecter();
+$id = (int) ($_GET['id'] ?? 0);
+$stmt = $pdo->prepare("SELECT * FROM equipements WHERE id = ?");
+$stmt->execute([$id]);
+$equipement = $stmt->fetch();
+$erreur = [];
+$prets = [];
+if (!$equipement) {
+    http_response_code(404);
+    $erreur[] = "Équipement introuvable.";
+} else {
+    $stmt = $pdo->prepare("SELECT * FROM prets WHERE equipement_id = ? ORDER BY date_sortie DESC, id DESC");
+    $stmt->execute([$id]);
+    $prets = $stmt->fetchAll();
+}
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -37,22 +56,45 @@
 <div class="container my-4">
 
 <main>
-    <a href="liste.html" class="text-decoration-none">← Retour à la liste</a>
+    <a href="liste.php" class="text-decoration-none">← Retour à la liste</a>
+
+    <?php foreach ($erreur as $err): ?>
+      <div class="alert alert-danger mt-3"><?= e($err) ?></div>
+    <?php endforeach; ?>
+
+    <?php if ($equipement): ?>
     <div class="card mb-4">
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-center">
-          <h2 class="h4">VP-001 · Vidéoprojecteur</h2>
-          <span class="badge text-bg-success">Disponible</span>
+          <h2 class="h4"><?= e($equipement['reference']) ?> · <?= e($equipement['designation']) ?></h2>
+          <span class="badge text-bg-<?= $equipement['etat'] === 'Disponible' ? 'success' : ($equipement['etat'] === 'Prêté' ? 'warning' : 'danger') ?>">
+            <?= e($equipement['etat']) ?>
+          </span>
         </div>
-        <p class="text-body-secondary">Salle B12 · acheté en 2023</p>
-        <a href="formulaire.html" class="btn btn-primary">Emprunter</a>
+        <?php if ($equipement['etat'] === 'Disponible'): ?>
+          <a href="formulaire.php?equipement=<?= (int) $equipement['id'] ?>" class="btn btn-primary mt-2">Emprunter</a>
+        <?php endif; ?>
       </div>
     </div>
+
     <h3 class="h5 mb-3">Historique des prêts</h3>
+    <?php if (!$prets): ?>
+      <p class="text-body-secondary">Aucun prêt pour cet équipement.</p>
+    <?php else: ?>
     <ul>
-      <li>Rakoto · 12/11 → 14/11</li>
-      <li>Rasoa · 03/11 → 05/11</li>
+      <?php foreach ($prets as $p): ?>
+        <li>
+          <?= e($p['emprunteur']) ?> · <?= e($p['date_sortie']) ?> → <?= e($p['date_retour_prevue']) ?>
+          <?php if ($p['date_retour_effective']): ?>
+            (rendu le <?= e($p['date_retour_effective']) ?>)
+          <?php else: ?>
+            (pas encore rendu)
+          <?php endif; ?>
+        </li>
+      <?php endforeach; ?>
     </ul>
+    <?php endif; ?>
+    <?php endif; ?>
 </main>
 </div>
 

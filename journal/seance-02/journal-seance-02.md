@@ -53,15 +53,15 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 **Partie 3 : que se passe-t-il à l'actualisation (F5) après un enregistrement ? Le résultat serait-il le même sans redirection ?**
 
-> Réponse :
+> Réponse : a l'actualisation f5, il recharge la page liste, si sans redirection il recharge le formulaire et renvoie le meme POST
 
 **Partie 5 : combien de lignes étaient identiques entre vos pages avant la factorisation ? Quelle différence entre `include` et `require` ? Qu'y a-t-il de fragile dans le partage de variables entre fichiers ?**
 
-> Réponse :
+> Réponse : include met un warning quand c'est invalide mais tout continue, mais require provoque une erreur comme une exception et tout s'arrete. C'est fragile car si il y a un changement du nom de la variable tout peut se casser
 
 **Partie 6 : une requête préparée suffit-elle à elle seule à protéger l'application ? L'échappement HTML et la requête préparée sont-ils interchangeables ?**
 
-> Réponse :
+> Réponse : Non elle ne suffit pas a proteger l'application elle protege contre injection sql mais pas contre faille xss.Non il ne sont pas interchangeables : requete protege la base echappement html protege le navigateur.
 
 ---
 

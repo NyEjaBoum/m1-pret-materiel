@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare("UPDATE equipements SET etat = 'Prêté' WHERE id = ?")->execute([$choisi]);
 
             $pdo->commit();
-            header('Location: liste.php');   // redirection après POST réussi
+            header('Location: detail.php?id=' . $choisi);   // redirection après POST réussi
             exit;
         } catch (PDOException $ex) {
             $pdo->rollBack();
